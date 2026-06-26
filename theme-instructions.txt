@@ -1,0 +1,39 @@
+SHOPIFY THEME INSTRUCTIONS - PWA Simple Bundle for City Books
+
+1) Upload assets:
+   - Online Store -> Themes -> Edit code -> Assets -> Add a new asset
+   Upload the following files from this zip to Assets:
+     - manifest.json
+     - service-worker.js
+     - offline.html
+     - logo-192.jpg
+     - logo-512.jpg
+
+2) Add snippet:
+   - Online Store -> Themes -> Edit code -> Snippets -> Add a new snippet named 'a2hs-popup' and paste the content of snippet-a2hs.liquid (provided).
+
+3) Edit theme.liquid:
+   - In <head> (before </head>) add:
+     <link rel="manifest" href="{{ 'manifest.json' | asset_url }}">
+     <meta name="theme-color" content="#1a1a1a">
+     <link rel="apple-touch-icon" sizes="192x192" href="{{ 'logo-192.jpg' | asset_url }}">
+
+   - Before </body> add:
+     <script>
+     if ('serviceWorker' in navigator) {
+       navigator.serviceWorker.register('{{ "service-worker.js" | asset_url }}')
+         .then(()=>console.log('SW registered')).catch(()=>console.warn('SW failed'));
+     }
+     </script>
+
+     {% include 'a2hs-popup' %}
+
+   - Add an optional subscribe button where you want notifications:
+     <button onclick="subscribeForPush()">Enable notifications</button>
+
+4) Optional: Add subscribeForPush() function and VAPID key (if using your push server). See README for push-server if needed.
+
+5) Notes:
+   - Shopify serves assets under /assets/; service worker will be registered from that path and works for caching and basic offline behavior.
+   - For advanced push (VAPID), you will need a small server; see push-server in this bundle (optional).
+
